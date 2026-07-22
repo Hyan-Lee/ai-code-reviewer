@@ -1,0 +1,7 @@
+{
+  "aiCodeReviewer.provider": "deepseek",
+  "aiCodeReviewer.apiBaseUrl": "https://api.deepseek.com/v1",
+  "aiCodeReviewer.model": "deepseek-chat",
+  "aiCodeReviewer.temperature": 0.2,
+  "aiCodeReviewer.language": "zh-CN"
+}

@@ -1,0 +1,207 @@
+{
+  "name": "ai-code-reviewer",
+  "displayName": "AI Code Reviewer",
+  "description": "基于 LLM 的 AI 代码审查与质量管控 VSCode 插件，提供智能代码评审、问题检测、修复建议和质量报告",
+  "version": "0.1.0",
+  "publisher": "feedback-team",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "code review",
+    "quality",
+    "llm",
+    "lint",
+    "gpt"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiCodeReviewer.reviewCurrentFile",
+        "title": "AI Review: 审查当前文件",
+        "category": "AI Review"
+      },
+      {
+        "command": "aiCodeReviewer.reviewSelection",
+        "title": "AI Review: 审查选中代码",
+        "category": "AI Review"
+      },
+      {
+        "command": "aiCodeReviewer.reviewWorkspace",
+        "title": "AI Review: 审查整个工作区",
+        "category": "AI Review"
+      },
+      {
+        "command": "aiCodeReviewer.reviewGitDiff",
+        "title": "AI Review: 审查 Git 变更",
+        "category": "AI Review"
+      },
+      {
+        "command": "aiCodeReviewer.showReport",
+        "title": "AI Review: 打开质量报告",
+        "category": "AI Review"
+      },
+      {
+        "command": "aiCodeReviewer.clearDiagnostics",
+        "title": "AI Review: 清除审查标记",
+        "category": "AI Review"
+      },
+      {
+        "command": "aiCodeReviewer.configureApiKey",
+        "title": "AI Review: 配置 API Key",
+        "category": "AI Review"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "when": "editorHasSelection",
+          "command": "aiCodeReviewer.reviewSelection",
+          "group": "1_modification@10"
+        },
+        {
+          "command": "aiCodeReviewer.reviewCurrentFile",
+          "group": "1_modification@11"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "aiCodeReviewer.reviewCurrentFile",
+          "when": "resourceLangId",
+          "group": "7_modification"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Code Reviewer",
+      "properties": {
+        "aiCodeReviewer.provider": {
+          "type": "string",
+          "enum": ["openai", "azure", "deepseek", "hunyuan", "custom"],
+          "default": "openai",
+          "description": "LLM 服务提供商"
+        },
+        "aiCodeReviewer.apiBaseUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1",
+          "description": "API 基础 URL"
+        },
+        "aiCodeReviewer.model": {
+          "type": "string",
+          "default": "gpt-4o-mini",
+          "description": "使用的模型名称"
+        },
+        "aiCodeReviewer.temperature": {
+          "type": "number",
+          "default": 0.2,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "模型温度参数（越低越确定）"
+        },
+        "aiCodeReviewer.maxTokens": {
+          "type": "number",
+          "default": 4096,
+          "description": "单次请求最大 token 数"
+        },
+        "aiCodeReviewer.reviewOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "保存文件时自动触发审查"
+        },
+        "aiCodeReviewer.severityThreshold": {
+          "type": "string",
+          "enum": ["info", "warning", "error"],
+          "default": "info",
+          "description": "最低展示的问题严重级别"
+        },
+        "aiCodeReviewer.rules": {
+          "type": "object",
+          "default": {
+            "security": true,
+            "performance": true,
+            "readability": true,
+            "maintainability": true,
+            "bestPractices": true,
+            "bugs": true
+          },
+          "description": "启用的审查规则维度"
+        },
+        "aiCodeReviewer.excludeGlobs": {
+          "type": "array",
+          "default": [
+            "**/node_modules/**",
+            "**/dist/**",
+            "**/build/**",
+            "**/*.min.js",
+            "**/.git/**"
+          ],
+          "description": "排除的文件 glob 模式"
+        },
+        "aiCodeReviewer.language": {
+          "type": "string",
+          "enum": ["zh-CN", "en-US"],
+          "default": "zh-CN",
+          "description": "审查反馈使用的语言"
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aiCodeReviewer",
+          "title": "AI Code Reviewer",
+          "icon": "$(shield)"
+        }
+      ]
+    },
+    "views": {
+      "aiCodeReviewer": [
+        {
+          "id": "aiCodeReviewer.issues",
+          "name": "审查问题",
+          "icon": "$(warning)"
+        },
+        {
+          "id": "aiCodeReviewer.history",
+          "name": "审查历史",
+          "icon": "$(history)"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "webpack",
+    "watch": "webpack --watch",
+    "package": "webpack --mode production --devtool hidden-source-map",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "eslint": "^8.56.0",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.3.3",
+    "webpack": "^5.90.0",
+    "webpack-cli": "^5.1.4"
+  },
+  "dependencies": {
+    "axios": "^1.6.7"
+  }
+}
